@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trade Vision</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0b0f14;
+    color: white;
+    text-align: center;
+}
+
+header {
+    padding: 20px 10px;
+    background: #111820;
+}
+
+h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.subtitle {
+    color: #9da8b3;
+    margin-top: 8px;
+}
+
+.container {
+    padding: 20px;
+    max-width: 600px;
+    margin: auto;
+}
+
+.camera-box {
+    background: #151c24;
+    border-radius: 18px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+video,
+#preview {
+    width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #000;
+}
+
+#preview {
+    display: none;
+}
+
+button,
+input {
+    width: 100%;
+    padding: 15px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.camera-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.capture-btn {
+    background: #16a34a;
+    color: white;
+}
+
+.analyze-btn {
+    background: #f59e0b;
+    color: #111;
+}
+
+.result {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 15px;
+    background: #151c24;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.info {
+    margin-top: 15px;
+    color: #9da8b3;
+    font-size: 14px;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+.upload-label {
+    display: block;
+    background: #374151;
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 12px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📈 TRADE VISION</h1>
+    <div class="subtitle">Analisador de gráficos</div>
+</header>
+
+<div class="container">
+
+    <div class="camera-box">
+
+        <video id="camera" autoplay playsinline></video>
+
+        <img id="preview" alt="Gráfico capturado">
+
+        <button class="camera-btn" onclick="abrirCamera()">
+            📷 ABRIR CÂMERA
+        </button>
+
+        <button class="capture-btn" onclick="tirarFoto()">
+            📸 CAPTURAR GRÁFICO
+        </button>
+
+        <label class="upload-label">
+            🖼️ ESCOLHER IMAGEM
+            <input type="file" id="arquivo" accept="image/*">
+        </label>
+
+        <button class="analyze-btn" onclick="analisar()">
+            🤖 ANALISAR GRÁFICO
+        </button>
+
+    </div>
+
+    <div class="result" id="resultado">
+        ⚪ AGUARDANDO ANÁLISE
+    </div>
+
+    <div class="info">
+        Timeframe: 5 minutos<br>
+        Expiração: 1 minuto
+    </div>
+
+</div>
+
+<script>
+
+let stream = null;
+
+async function abrirCamera() {
+
+    try {
+
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "environment"
+            },
+            audio: false
+        });
+
+        document.getElementById("camera").srcObject = stream;
+
+    } catch (erro) {
+
+        alert("Não foi possível acessar a câmera. Verifique a permissão do navegador.");
+
+    }
+}
+
+function tirarFoto() {
+
+    const video = document.getElementById("camera");
+    const preview = document.getElementById("preview");
+
+    if (!video.srcObject) {
+        alert("Primeiro abra a câmera.");
+        return;
+    }
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.drawImage(video, 0, 0);
+
+    preview.src = canvas.toDataURL("image/png");
+
+    preview.style.display = "block";
+    video.style.display = "none";
+
+    document.getElementById("resultado").innerHTML =
+        "📊 GRÁFICO CAPTURADO<br><small>Aguardando análise...</small>";
+}
+
+document.getElementById("arquivo").addEventListener("change", function(event) {
+
+    const arquivo = event.target.files[0];
+
+    if (!arquivo) return;
+
+    const preview = document.getElementById("preview");
+
+    preview.src = URL.createObjectURL(arquivo);
+
+    preview.style.display = "block";
+
+    document.getElementById("camera").style.display = "none";
+
+    document.getElementById("resultado").innerHTML =
+        "📊 GRÁFICO CARREGADO<br><small>Aguardando análise...</small>";
+
+});
+
+function analisar() {
+
+    const preview = document.getElementById("preview");
+
+    if (!preview.src) {
+
+        alert("Primeiro tire uma foto ou escolha uma imagem do gráfico.");
+
+        return;
+    }
+
+    /*
+      IMPORTANTE:
+      Nesta primeira versão o botão é apenas a interface.
+      A análise real por IA será adicionada na próxima etapa.
+    */
+
+    document.getElementById("resultado").innerHTML =
+        "🤖 ANALISANDO...<br><small>Preparando módulo de análise.</small>";
+
+}
+
+</script>
+
+</body>
+</html>
